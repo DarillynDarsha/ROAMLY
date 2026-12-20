@@ -1,0 +1,891 @@
+.ticket-page {
+  min-height: 100vh;
+  padding: 110px 24px 60px;
+  background: #f2f4ee;
+  color: #28352b;
+}
+
+.ticket-topbar {
+  max-width: 900px;
+  margin: 0 auto 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ticket-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #526b53;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.ticket-back-link:hover {
+  color: #263e2b;
+}
+
+.ticket-download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 19px;
+  border: none;
+  border-radius: 9px;
+  background: #344e38;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ticket-download-button:hover {
+  background: #243b29;
+}
+
+.ticket-card {
+  max-width: 900px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e9df;
+  border-radius: 18px;
+  box-shadow: 0 15px 50px rgba(38, 55, 39, 0.08);
+}
+
+.ticket-header {
+  padding: 25px 34px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.ticket-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ticket-brand-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: #e9efe5;
+  color: #435d43;
+  border-radius: 12px;
+}
+
+.ticket-brand h1 {
+  margin: 0;
+  color: #304735;
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+.ticket-brand p {
+  margin: 4px 0 0;
+  color: #8b9588;
+  font-size: 11px;
+}
+
+.ticket-confirmed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 30px;
+  background: #e9f4e9;
+  color: #347344;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.5px;
+}
+
+.ticket-banner {
+  padding: 34px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  background: #354d39;
+  color: #fff;
+}
+
+.ticket-eyebrow {
+  color: #c4d3bd;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.ticket-banner h2 {
+  max-width: 430px;
+  margin: 12px 0 8px;
+  font-size: 27px;
+  line-height: 1.25;
+}
+
+.ticket-banner p {
+  max-width: 430px;
+  margin: 0;
+  color: #d4dfd0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ticket-reference {
+  min-width: 195px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ticket-reference span {
+  display: block;
+  margin-bottom: 9px;
+  color: #c4d3bd;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.ticket-reference strong {
+  font-size: 17px;
+  letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
+}
+
+.ticket-trip {
+  padding: 30px 34px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.ticket-trip-image {
+  width: 190px;
+  height: 145px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e8ece4;
+}
+
+.ticket-trip-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ticket-trip-content {
+  flex: 1;
+}
+
+.ticket-section-label {
+  color: #8a9685;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.ticket-trip-content h2 {
+  margin: 9px 0;
+  color: #304735;
+  font-size: 23px;
+}
+
+.ticket-destination {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #748174;
+  font-size: 13px;
+}
+
+.ticket-trip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 19px;
+}
+
+.ticket-trip-meta div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #50664f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ticket-divider {
+  padding: 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.ticket-divider > span:first-child,
+.ticket-divider > span:last-child {
+  height: 1px;
+  flex: 1;
+  border-top: 1px dashed #d9dfd5;
+}
+
+.ticket-divider-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf2e9;
+  color: #506b4e;
+}
+
+.ticket-section {
+  padding: 27px 34px;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.ticket-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: #4b674d;
+}
+
+.ticket-section-heading h3 {
+  margin: 0;
+  color: #304735;
+  font-size: 16px;
+}
+
+.ticket-travellers {
+  display: grid;
+  gap: 15px;
+}
+
+.ticket-traveller {
+  padding: 17px;
+  border: 1px solid #e8ede4;
+  border-radius: 11px;
+  background: #fbfcfa;
+}
+
+.ticket-traveller-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.ticket-traveller-heading strong {
+  color: #304735;
+  font-size: 14px;
+}
+
+.ticket-traveller-heading span {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #edf3e9;
+  color: #5b7457;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.ticket-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 25px;
+}
+
+.ticket-detail-grid div {
+  min-width: 0;
+}
+
+.ticket-detail-grid span,
+.ticket-price-box span {
+  display: block;
+  margin-bottom: 6px;
+  color: #929c90;
+  font-size: 11px;
+}
+
+.ticket-detail-grid strong {
+  display: block;
+  color: #3c4e3d;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ticket-transport-box {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  margin-bottom: 20px;
+  border: 1px solid #e8ede4;
+  border-radius: 11px;
+  background: #fbfcfa;
+}
+
+.ticket-transport-icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #eaf0e5;
+  color: #496347;
+}
+
+.ticket-transport-info span {
+  display: block;
+  margin-bottom: 5px;
+  color: #929c90;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.ticket-transport-info strong {
+  display: block;
+  color: #304735;
+  font-size: 14px;
+}
+
+.ticket-transport-info p {
+  margin: 5px 0 0;
+  color: #7b8978;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+}
+
+.ticket-departure-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ticket-price-box {
+  padding: 18px;
+  border: 1px solid #e8ede4;
+  border-radius: 11px;
+  background: #fbfcfa;
+}
+
+.ticket-price-box > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.ticket-price-box > div:first-child {
+  padding-top: 0;
+}
+
+.ticket-price-box > div:last-child {
+  border-bottom: none;
+}
+
+.ticket-price-box span {
+  margin: 0;
+  color: #758273;
+  font-size: 12px;
+}
+
+.ticket-price-box strong {
+  color: #3c4e3d;
+  font-size: 13px;
+}
+
+.ticket-price-box .ticket-total {
+  margin-top: 8px;
+  padding-top: 17px;
+  border-top: 1px solid #dce5d7;
+}
+
+.ticket-price-box .ticket-total span {
+  color: #304735;
+  font-weight: 750;
+}
+
+.ticket-price-box .ticket-total strong {
+  color: #355d3b;
+  font-size: 21px;
+}
+
+.ticket-footer {
+  padding: 23px 34px;
+  background: #f8faf6;
+  text-align: center;
+}
+
+.ticket-footer > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #427448;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ticket-footer p {
+  margin: 10px 0;
+  color: #788575;
+  font-size: 11px;
+}
+
+.ticket-footer small {
+  display: block;
+  max-width: 580px;
+  margin: 12px auto 0;
+  color: #929b8e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.ticket-bottom-note {
+  max-width: 900px;
+  margin: 18px auto 0;
+  color: #839080;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Loading and unavailable states */
+
+.ticket-state {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  color: #526b53;
+  text-align: center;
+}
+
+.ticket-state h2 {
+  margin: 18px 0 8px;
+  color: #304735;
+}
+
+.ticket-state p {
+  max-width: 420px;
+  color: #7d897a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ticket-loader {
+  width: 35px;
+  height: 35px;
+  border: 3px solid #dce6d8;
+  border-top-color: #486449;
+  border-radius: 50%;
+  animation: ticketSpin 0.8s linear infinite;
+}
+
+@keyframes ticketSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Rejected and cancelled booking states */
+
+.ticket-cancellation-state {
+  width: 100%;
+  max-width: 680px;
+  min-height: 75vh;
+  margin: 0 auto;
+}
+
+.ticket-state-icon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  margin-bottom: 20px;
+}
+
+.ticket-state-icon.rejected {
+  background: #fcebea;
+  color: #b84e48;
+}
+
+.ticket-state-icon.cancelled {
+  background: #fff0e7;
+  color: #b86b3e;
+}
+
+.ticket-state-eyebrow {
+  color: #899486;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.ticket-cancellation-state h2 {
+  max-width: 550px;
+  margin: 13px 0 8px;
+  font-size: 25px;
+  line-height: 1.35;
+}
+
+.ticket-cancellation-state > p {
+  max-width: 500px;
+}
+
+.ticket-status-details {
+  width: 100%;
+  margin: 24px 0 15px;
+  padding: 22px;
+  display: grid;
+  gap: 18px;
+  text-align: left;
+  border: 1px solid #e3e9df;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(38, 55, 39, 0.05);
+}
+
+.ticket-status-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticket-status-details span {
+  color: #899486;
+  font-size: 11px;
+}
+
+.ticket-status-details strong {
+  color: #354b38;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ticket-apology-message {
+  padding: 14px 18px;
+  border-left: 3px solid #9aaa8b;
+  border-radius: 5px;
+  background: #f4f7f1;
+  color: #657461 !important;
+  font-size: 12px !important;
+}
+
+.ticket-refund-details {
+  width: 100%;
+  margin: 12px 0 8px;
+  padding: 19px;
+  border: 1px solid #e3e9df;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+}
+
+.ticket-refund-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 15px;
+  color: #496347;
+}
+
+.ticket-refund-heading strong {
+  color: #354b38;
+  font-size: 14px;
+}
+
+.ticket-refund-details > p {
+  margin: 0;
+  color: #788575;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ticket-refund-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 0;
+  border-top: 1px solid #edf0e9;
+}
+
+.ticket-refund-row span {
+  color: #788575;
+  font-size: 12px;
+}
+
+.ticket-refund-row strong {
+  color: #3c5940;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .ticket-page {
+    padding: 95px 12px 35px;
+  }
+
+  .ticket-header,
+  .ticket-banner,
+  .ticket-trip,
+  .ticket-section,
+  .ticket-footer {
+    padding: 22px 18px;
+  }
+
+  .ticket-header {
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .ticket-confirmed {
+    font-size: 9px;
+    padding: 8px;
+  }
+
+  .ticket-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ticket-banner h2 {
+    font-size: 23px;
+  }
+
+  .ticket-reference {
+    width: 100%;
+  }
+
+  .ticket-trip {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ticket-trip-image {
+    width: 100%;
+    height: 180px;
+  }
+
+  .ticket-trip-meta {
+    gap: 12px;
+  }
+
+  .ticket-divider {
+    padding: 0 18px;
+  }
+
+  .ticket-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-traveller-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ticket-price-box > div {
+    align-items: flex-start;
+  }
+
+  .ticket-price-box .ticket-total strong {
+    font-size: 17px;
+  }
+
+  .ticket-cancellation-state {
+    padding: 25px 18px;
+  }
+
+  .ticket-cancellation-state h2 {
+    font-size: 22px;
+  }
+
+  .ticket-status-details,
+  .ticket-refund-details {
+    padding: 17px;
+  }
+
+  .ticket-refund-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ticket-refund-row strong {
+    text-align: left;
+  }
+}
+
+/* Print */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .ticket-page {
+    min-height: auto;
+    padding: 0;
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .ticket-card {
+    max-width: none;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ticket-header,
+  .ticket-banner,
+  .ticket-section,
+  .ticket-trip,
+  .ticket-footer {
+    break-inside: avoid;
+  }
+
+  .ticket-banner {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ticket-confirmed,
+  .ticket-transport-icon,
+  .ticket-divider-icon,
+  .ticket-footer {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* Payment information */
+
+.ticket-payment-section {
+  padding: 27px 34px;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.ticket-payment-box {
+  padding: 19px;
+  border: 1px solid #e8ede4;
+  border-radius: 11px;
+  background: #fbfcfa;
+}
+
+.ticket-payment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.ticket-payment-row:first-child {
+  padding-top: 0;
+}
+
+.ticket-payment-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ticket-payment-row span {
+  color: #788575;
+  font-size: 12px;
+}
+
+.ticket-payment-row strong {
+  color: #354b38;
+  font-size: 12px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ticket-payment-success {
+  color: #347344 !important;
+}
+
+.ticket-payment-refunded {
+  color: #9a6637 !important;
+}
+
+.ticket-payment-reference {
+  font-size: 11px !important;
+  letter-spacing: 0.3px;
+}
+
+.ticket-demo-note,
+.ticket-demo-refund-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 15px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ticket-demo-note {
+  background: #edf4e9;
+  color: #56704f;
+}
+
+.ticket-demo-refund-note {
+  background: #fff4e9;
+  color: #92643d;
+}
+
+/* Payment information responsive */
+
+@media (max-width: 650px) {
+  .ticket-payment-section {
+    padding: 22px 18px;
+  }
+
+  .ticket-payment-box {
+    padding: 15px;
+  }
+
+  .ticket-payment-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ticket-payment-row strong {
+    text-align: left;
+  }
+}

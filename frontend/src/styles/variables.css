@@ -1,0 +1,38 @@
+:root {
+  /* Brand Colors */
+  --color-white: #ffffff;
+  --color-soft-white: #fafaf6;
+  --color-sage: #a8b5a0;
+  --color-deep-olive: #394532;
+  --color-light-sage: #e8ede5;
+  --color-warm-beige: #ede8dd;
+  --color-charcoal: #292d27;
+
+  /* Text */
+  --text-primary: #292d27;
+  --text-secondary: #777d73;
+  --text-light: #fafaf6;
+
+  /* Background */
+  --bg-primary: #fafaf6;
+  --bg-secondary: #ffffff;
+  --bg-accent: #e8ede5;
+
+  /* Typography */
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-body: "DM Sans", Arial, sans-serif;
+
+  /* Layout */
+  --container-width: 1240px;
+  --section-spacing: 110px;
+
+  /* Effects */
+  --shadow-soft: 0 8px 30px rgba(41, 45, 39, 0.07);
+  --shadow-card: 0 15px 40px rgba(41, 45, 39, 0.10);
+
+  --radius-small: 8px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
+
+  --transition: all 0.3s ease;
+}

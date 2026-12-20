@@ -1,0 +1,641 @@
+.trip-details-page {
+  min-height: 100vh;
+  background: #f7f8f4;
+  color: #292d27;
+  padding-bottom: 70px;
+}
+
+.trip-details-container {
+  max-width: 1240px;
+  width: 92%;
+  margin: 0 auto;
+  padding-top: 48px;
+}
+
+/* HEADER */
+
+.trip-page-header {
+  margin-bottom: 36px;
+}
+
+.trip-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  background: transparent;
+  color: #65705e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 30px;
+}
+
+.trip-back-link:hover {
+  color: #394532;
+}
+
+.trip-header-content {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.trip-eyebrow,
+.trip-section-label {
+  display: block;
+  color: #87917e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 10px;
+}
+
+.trip-header-content h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(34px, 4vw, 46px);
+  font-weight: 600;
+  color: #394532;
+  margin: 0 0 10px;
+}
+
+.trip-header-content p {
+  color: #7a8075;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* PROGRESS */
+
+.trip-progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.trip-progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 65px;
+  color: #a4aa9e;
+}
+
+.trip-progress-step > span {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #dce1d7;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff;
+}
+
+.trip-progress-step small {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.trip-progress-step.completed > span,
+.trip-progress-step.active > span {
+  background: #394532;
+  border-color: #394532;
+  color: #fff;
+}
+
+.trip-progress-step.active small,
+.trip-progress-step.completed small {
+  color: #394532;
+}
+
+.trip-progress-line {
+  width: 35px;
+  height: 1px;
+  background: #dce1d7;
+  margin: 0 4px 22px;
+}
+
+.trip-progress-line.active {
+  background: #87977b;
+}
+
+/* MAIN GRID */
+
+.trip-details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 365px;
+  gap: 26px;
+  align-items: start;
+}
+
+.trip-main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* SECTION CARDS */
+
+.trip-section-card {
+  background: #fff;
+  border: 1px solid #e9ece5;
+  border-radius: 13px;
+  padding: 27px;
+}
+
+.trip-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.trip-section-heading h2,
+.trip-price-card h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 600;
+  color: #394532;
+  margin: 0;
+}
+
+.trip-selected-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 30px;
+  background: #edf3e9;
+  color: #526749;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* PACKAGE */
+
+.trip-package-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.trip-package-image {
+  width: 190px;
+  height: 135px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.trip-package-info {
+  min-width: 0;
+}
+
+.trip-package-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #87917e;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.trip-package-info h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #394532;
+  margin: 0 0 16px;
+}
+
+.trip-package-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 17px;
+}
+
+.trip-package-meta span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #737b6e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* JOURNEY INFORMATION */
+
+.trip-information-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px 20px;
+}
+
+.trip-info-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.trip-info-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #eff3eb;
+  color: #53644a;
+  border-radius: 9px;
+}
+
+.trip-info-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.trip-info-item div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trip-info-item span {
+  font-size: 11px;
+  color: #8b9285;
+  font-weight: 500;
+}
+
+.trip-info-item strong {
+  font-size: 13px;
+  color: #394532;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* TRAVELLERS */
+
+.trip-traveller-summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  border-radius: 9px;
+  background: #f7f8f4;
+}
+
+.trip-traveller-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #e8ede5;
+  color: #53644a;
+  border-radius: 50%;
+}
+
+.trip-traveller-summary strong {
+  font-size: 14px;
+  color: #394532;
+}
+
+.trip-traveller-summary p {
+  font-size: 12px;
+  color: #858b80;
+  margin: 6px 0 0;
+  line-height: 1.6;
+}
+
+/* INFORMATION NOTE */
+
+.trip-information-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px;
+  border-radius: 10px;
+  border: 1px solid #e3e9dc;
+  background: #f0f4ec;
+  color: #53644a;
+}
+
+.trip-information-note > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.trip-information-note strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.trip-information-note p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #727c6a;
+  margin: 0;
+}
+
+/* PRICE SIDEBAR */
+
+.trip-price-sidebar {
+  position: sticky;
+  top: 25px;
+}
+
+.trip-price-card {
+  background: #fff;
+  border: 1px solid #e9ece5;
+  border-radius: 13px;
+  padding: 27px;
+}
+
+.trip-price-card h2 {
+  margin-bottom: 13px;
+}
+
+.trip-price-destination {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #87917e;
+}
+
+.trip-price-divider {
+  height: 1px;
+  background: #edf0e9;
+  margin: 23px 0;
+}
+
+.trip-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.trip-price-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trip-price-row div strong {
+  font-size: 13px;
+  color: #41483b;
+}
+
+.trip-price-row div span {
+  font-size: 11px;
+  color: #93998e;
+}
+
+.trip-price-row > strong {
+  font-size: 13px;
+  color: #394532;
+  white-space: nowrap;
+}
+
+.trip-price-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trip-price-total div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trip-price-total div span {
+  color: #394532;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.trip-price-total small {
+  color: #92988c;
+  font-size: 10px;
+}
+
+.trip-price-total > strong {
+  color: #394532;
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* BUTTON */
+
+.trip-continue-button {
+  width: 100%;
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: 7px;
+  background: #394532;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 25px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.trip-continue-button:hover {
+  background: #52634a;
+  transform: translateY(-2px);
+}
+
+.trip-secure-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #75816b;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 17px;
+}
+
+.trip-demo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  margin-top: 20px;
+  background: #f7f8f4;
+  border-radius: 7px;
+  color: #87917e;
+}
+
+.trip-demo-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.trip-demo-note p {
+  font-size: 10px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* EMPTY STATE */
+
+.trip-empty-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  background: #f7f8f4;
+}
+
+.trip-empty-card {
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  padding: 45px 30px;
+  background: #fff;
+  border: 1px solid #e9ece5;
+  border-radius: 14px;
+}
+
+.trip-empty-card > svg {
+  color: #66765c;
+  margin-bottom: 18px;
+}
+
+.trip-empty-card h2 {
+  font-family: "Playfair Display", serif;
+  color: #394532;
+  font-size: 25px;
+}
+
+.trip-empty-card p {
+  color: #858b80;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.trip-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 20px;
+  margin-top: 15px;
+  background: #394532;
+  color: #fff;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .trip-header-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .trip-details-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .trip-progress {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .trip-details-container {
+    width: 92%;
+    padding-top: 30px;
+  }
+
+  .trip-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-price-sidebar {
+    position: static;
+  }
+
+  .trip-section-card {
+    padding: 21px;
+  }
+
+  .trip-package-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .trip-package-image {
+    width: 100%;
+    height: 210px;
+  }
+
+  .trip-information-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .trip-progress {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .trip-progress-step {
+    min-width: auto;
+  }
+
+  .trip-progress-line {
+    flex: 1;
+    min-width: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .trip-header-content h1 {
+    font-size: 32px;
+  }
+
+  .trip-progress-step small {
+    font-size: 9px;
+  }
+
+  .trip-progress-line {
+    margin-left: 2px;
+    margin-right: 2px;
+  }
+
+  .trip-price-card {
+    padding: 21px;
+  }
+
+  .trip-price-total > strong {
+    font-size: 19px;
+  }
+}
