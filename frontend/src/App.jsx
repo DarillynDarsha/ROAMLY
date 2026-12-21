@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -34,13 +36,78 @@ import AdminLayout from "./components/admin/AdminLayout";
 
 import ScrollToTop from "./components/common/ScrollToTop";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import api from "./services/api";
 
-function ProtectedRoute({ adminOnly = false, customerOnly = false }) {
+// Prevent duplicate wake-up processes in React StrictMode.
+let wakeUpPromise = null;
+
+// Automatically wake up Render backend.
+function wakeUpBackend() {
+  if (wakeUpPromise) {
+    return wakeUpPromise;
+  }
+
+  wakeUpPromise = (async () => {
+    const retryDelays = [
+      5000,
+      10000,
+      15000,
+      30000,
+      60000,
+    ];
+
+    let attempt = 0;
+
+    while (true) {
+      try {
+        console.log("ROAMLY: Checking backend availability...");
+
+        await api.get("/destinations", {
+          timeout: 180000,
+        });
+
+        console.log("ROAMLY: Backend is ready!");
+
+        break;
+      } catch (error) {
+        const delay =
+          retryDelays[
+            Math.min(attempt, retryDelays.length - 1)
+          ];
+
+        console.warn(
+          `ROAMLY: Backend unavailable. Retrying in ${
+            delay / 1000
+          } seconds.`,
+          error.message
+        );
+
+        await new Promise((resolve) =>
+          setTimeout(resolve, delay)
+        );
+
+        attempt++;
+      }
+    }
+  })();
+
+  return wakeUpPromise;
+}
+
+// Protected Routes
+function ProtectedRoute({
+  adminOnly = false,
+  customerOnly = false,
+}) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return <div className="auth-loading">Loading your account...</div>;
+    return (
+      <div className="auth-loading">
+        Loading your account...
+      </div>
+    );
   }
 
   if (!user) {
@@ -64,8 +131,14 @@ function ProtectedRoute({ adminOnly = false, customerOnly = false }) {
   return <Outlet />;
 }
 
+// Application Routes
 function AppRoutes() {
   const { user, loading } = useAuth();
+
+  // Start backend wake-up automatically when website opens.
+  useEffect(() => {
+    wakeUpBackend();
+  }, []);
 
   return (
     <BrowserRouter>
@@ -75,14 +148,21 @@ function AppRoutes() {
         {/* PUBLIC PAGES */}
 
         <Route path="/" element={<Home />} />
-        <Route path="/destinations" element={<Destinations />} />
+
+        <Route
+          path="/destinations"
+          element={<Destinations />}
+        />
 
         <Route
           path="/destinations/:id"
           element={<DestinationDetails />}
         />
 
-        <Route path="/packages" element={<Packages />} />
+        <Route
+          path="/packages"
+          element={<Packages />}
+        />
 
         <Route
           path="/packages/:slug"
@@ -90,6 +170,7 @@ function AppRoutes() {
         />
 
         <Route path="/about" element={<About />} />
+
         <Route path="/contact" element={<Contact />} />
 
         {/* LOGIN */}
@@ -98,7 +179,9 @@ function AppRoutes() {
           path="/login"
           element={
             loading ? (
-              <div className="auth-loading">Loading...</div>
+              <div className="auth-loading">
+                Loading...
+              </div>
             ) : user ? (
               <Navigate
                 to={
@@ -120,7 +203,9 @@ function AppRoutes() {
           path="/register"
           element={
             loading ? (
-              <div className="auth-loading">Loading...</div>
+              <div className="auth-loading">
+                Loading...
+              </div>
             ) : user ? (
               <Navigate
                 to={
@@ -139,9 +224,15 @@ function AppRoutes() {
         {/* CUSTOMER PROTECTED PAGES */}
 
         <Route element={<ProtectedRoute customerOnly />}>
-          <Route path="/my-bookings" element={<MyBookings />} />
+          <Route
+            path="/my-bookings"
+            element={<MyBookings />}
+          />
 
-          <Route path="/booking/:slug" element={<TripDetails />} />
+          <Route
+            path="/booking/:slug"
+            element={<TripDetails />}
+          />
 
           <Route
             path="/booking/:slug/travellers"
@@ -206,6 +297,7 @@ function AppRoutes() {
   );
 }
 
+// Main App
 function App() {
   return (
     <AuthProvider>

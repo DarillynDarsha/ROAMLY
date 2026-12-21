@@ -24,6 +24,8 @@ import {
 import Navbar from "../components/navigation/Navbar";
 import api from "../services/api";
 
+import { packages as fallbackPackages } from "../data/packages";
+
 import {
   departureCities,
   getDepartureCity,
@@ -41,48 +43,69 @@ const transportIcons = {
   ferry: Ship,
 };
 
+// NORMALIZE PACKAGE DATA
+
 const normalizePackage = (item) => {
-  const durations = (item.durations || [])
-    .map((duration) => ({
-      duration: Number(duration.duration),
-      price: Number(duration.pricePerPerson),
-    }))
-    .filter(
-      (duration) =>
-        Number.isFinite(duration.duration) &&
-        Number.isFinite(duration.price) &&
-        duration.duration > 0 &&
-        duration.price > 0
-    );
+  const durations =
+    Array.isArray(item.durations) && item.durations.length > 0
+      ? item.durations.map((duration) => ({
+          duration: Number(duration.duration),
+          price: Number(duration.pricePerPerson),
+        }))
+      : (item.durationOptions || []).map((duration) => ({
+          duration: Number(duration),
+          price: Number(item.pricePerPerson?.[duration]),
+        }));
+
+  const validDurations = durations.filter(
+    (duration) =>
+      Number.isFinite(duration.duration) &&
+      Number.isFinite(duration.price) &&
+      duration.duration > 0 &&
+      duration.price > 0
+  );
 
   return {
     ...item,
+
     destination:
       item.destinationName ||
       item.destination?.name ||
       item.destination ||
       "",
+
     country: item.country || "",
     region: item.region || "",
-    durationOptions: durations.map((item) => item.duration),
-    pricePerPerson: Object.fromEntries(
-      durations.map((item) => [item.duration, item.price])
+
+    durationOptions: validDurations.map(
+      (item) => item.duration
     ),
+
+    pricePerPerson: Object.fromEntries(
+      validDurations.map((item) => [
+        item.duration,
+        item.price,
+      ])
+    ),
+
     highlights: (item.highlights || [])
       .map((item) =>
         typeof item === "string" ? item : item.highlight
       )
       .filter(Boolean),
+
     inclusions: (item.inclusions || [])
       .map((item) =>
         typeof item === "string" ? item : item.inclusion
       )
       .filter(Boolean),
+
     exclusions: (item.exclusions || [])
       .map((item) =>
         typeof item === "string" ? item : item.exclusion
       )
       .filter(Boolean),
+
     featured: Boolean(item.featured),
     tag: item.tag || "Explore",
   };
@@ -92,11 +115,25 @@ function PackageDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [travelPackage, setTravelPackage] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // STATIC FALLBACK PACKAGE
+
+  const initialPackage = fallbackPackages.find(
+    (item) => item.slug === slug
+  );
+
+  const [travelPackage, setTravelPackage] = useState(
+    initialPackage ? normalizePackage(initialPackage) : null
+  );
+
+  const [loading, setLoading] = useState(!initialPackage);
   const [error, setError] = useState("");
 
-  const [selectedDuration, setSelectedDuration] = useState(4);
+  const [selectedDuration, setSelectedDuration] = useState(
+    initialPackage
+      ? normalizePackage(initialPackage).durationOptions[0] || 4
+      : 4
+  );
+
   const [travellers, setTravellers] = useState(1);
   const [travelDate, setTravelDate] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
@@ -104,44 +141,93 @@ function PackageDetails() {
   const [showMessage, setShowMessage] = useState(false);
 
   // FETCH PACKAGE DETAILS
+  // STATIC DATA DISPLAYS IMMEDIATELY.
+  // API DATA UPDATES IT IN THE BACKGROUND.
 
   useEffect(() => {
+    let active = true;
+
+    const staticPackage = fallbackPackages.find(
+      (item) => item.slug === slug
+    );
+
+    const fallback = staticPackage
+      ? normalizePackage(staticPackage)
+      : null;
+
+    if (fallback) {
+      setTravelPackage(fallback);
+      setLoading(false);
+      setError("");
+
+      setSelectedDuration(
+        fallback.durationOptions[0] || 4
+      );
+    } else {
+      setTravelPackage(null);
+      setLoading(true);
+      setError("");
+    }
+
+    setTravellers(1);
+    setTravelDate("");
+    setSelectedCity("");
+    setSelectedTransport("");
+    setShowMessage(false);
+
     const fetchPackage = async () => {
       try {
-        setLoading(true);
-        setError("");
-        setTravelPackage(null);
-
         const response = await api.get(
           `/packages/slug/${encodeURIComponent(slug)}`
         );
 
+        if (!active) return;
+
         const packageData = normalizePackage(response.data);
 
+        if (
+          !packageData.durationOptions.length ||
+          !Object.keys(packageData.pricePerPerson).length
+        ) {
+          throw new Error("Invalid package data received.");
+        }
+
         setTravelPackage(packageData);
+        setError("");
 
-        setSelectedDuration(
-          packageData.durationOptions[0] || 4
+        setSelectedDuration((current) =>
+          packageData.durationOptions.includes(current)
+            ? current
+            : packageData.durationOptions[0]
         );
-
-        setTravellers(1);
-        setTravelDate("");
-        setSelectedCity("");
-        setSelectedTransport("");
-        setShowMessage(false);
       } catch (err) {
-        console.error("Failed to fetch package details:", err);
-
-        setError(
-          err.response?.data?.message ||
-            "Unable to load this travel package. Please try again."
+        console.error(
+          "Failed to fetch package details:",
+          err
         );
+
+        if (!active) return;
+
+        // KEEP STATIC PACKAGE IF API IS UNAVAILABLE
+
+        if (!fallback) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to load this travel package. Please try again."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
     fetchPackage();
+
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
   // PACKAGE PRICE
@@ -214,7 +300,7 @@ function PackageDetails() {
       style: "currency",
       currency: "INR",
       maximumFractionDigits: 0,
-    }).format(amount);
+    }).format(amount || 0);
 
   // LOCAL DATE
 
@@ -253,7 +339,9 @@ function PackageDetails() {
 
         <div className="package-not-found">
           <h1>
-            {error ? "Unable to Load Package" : "Package Not Found"}
+            {error
+              ? "Unable to Load Package"
+              : "Package Not Found"}
           </h1>
 
           <p>

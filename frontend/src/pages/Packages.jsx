@@ -10,11 +10,11 @@ import {
   ChevronDown,
   ArrowRight,
   Sparkles,
-  RefreshCw,
 } from "lucide-react";
 
 import Navbar from "../components/navigation/Navbar";
 import api from "../services/api";
+import { packages as fallbackPackages } from "../data/packages";
 
 import "../styles/Packages.css";
 
@@ -40,52 +40,115 @@ const destinationAliases = {
   Maldives: "Malé",
 };
 
+const CACHE_KEY = "roamly_packages_cache_v1";
+
+// NORMALIZE BACKEND AND STATIC PACKAGE DATA
+
 const normalizePackage = (item) => {
-  const durations = (item.durations || [])
-    .map((duration) => ({
-      duration: Number(duration.duration),
-      price: Number(duration.pricePerPerson),
-    }))
-    .filter(
-      (duration) =>
-        Number.isFinite(duration.duration) &&
-        Number.isFinite(duration.price) &&
-        duration.duration > 0 &&
-        duration.price > 0
+  let durationOptions = [];
+  let pricePerPerson = {};
+
+  // Backend package format
+  if (Array.isArray(item.durations) && item.durations.length > 0) {
+    const durations = item.durations
+      .map((duration) => ({
+        duration: Number(duration.duration),
+        price: Number(duration.pricePerPerson),
+      }))
+      .filter(
+        (duration) =>
+          Number.isFinite(duration.duration) &&
+          Number.isFinite(duration.price) &&
+          duration.duration > 0 &&
+          duration.price > 0
+      );
+
+    durationOptions = durations.map((item) => item.duration);
+
+    pricePerPerson = Object.fromEntries(
+      durations.map((item) => [item.duration, item.price])
     );
+  } else {
+    // Static fallback package format
+    durationOptions = (item.durationOptions || [])
+      .map(Number)
+      .filter(
+        (duration) =>
+          Number.isFinite(duration) && duration > 0
+      );
+
+    pricePerPerson =
+      typeof item.pricePerPerson === "object" &&
+      item.pricePerPerson !== null
+        ? Object.fromEntries(
+            Object.entries(item.pricePerPerson).map(
+              ([duration, price]) => [
+                Number(duration),
+                Number(price),
+              ]
+            )
+          )
+        : {};
+  }
 
   return {
     ...item,
+
     destination:
       item.destinationName ||
       item.destination?.name ||
       item.destination ||
       "",
+
     country: item.country || "",
     region: item.region || "",
-    durationOptions: durations.map((item) => item.duration),
-    pricePerPerson: Object.fromEntries(
-      durations.map((item) => [item.duration, item.price])
-    ),
+
+    durationOptions,
+
+    pricePerPerson,
+
     highlights: (item.highlights || [])
       .map((item) =>
         typeof item === "string" ? item : item.highlight
       )
       .filter(Boolean),
+
     inclusions: (item.inclusions || [])
       .map((item) =>
         typeof item === "string" ? item : item.inclusion
       )
       .filter(Boolean),
+
     exclusions: (item.exclusions || [])
       .map((item) =>
         typeof item === "string" ? item : item.exclusion
       )
       .filter(Boolean),
+
     featured: Boolean(item.featured),
     tag: item.tag || "Explore",
   };
 };
+
+// INITIAL DATA: CACHE FIRST, STATIC FALLBACK NEXT
+
+function getInitialPackages() {
+  try {
+    const cachedData = localStorage.getItem(CACHE_KEY);
+
+    if (cachedData) {
+      const parsedData = JSON.parse(cachedData);
+
+      if (Array.isArray(parsedData) && parsedData.length > 0) {
+        return parsedData.map(normalizePackage);
+      }
+    }
+  } catch (error) {
+    console.warn("Unable to read package cache:", error);
+  }
+
+  return fallbackPackages.map(normalizePackage);
+}
 
 function Packages() {
   const [searchParams] = useSearchParams();
@@ -97,8 +160,9 @@ function Packages() {
     destinationAliases[requestedDestination] ||
     requestedDestination;
 
-  const [packages, setPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [packages, setPackages] = useState(getInitialPackages);
+
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
@@ -107,33 +171,98 @@ function Packages() {
   const [sortBy, setSortBy] = useState("featured");
   const [duration, setDuration] = useState("all");
 
-  const fetchPackages = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await api.get("/packages");
-
-      const packageData = Array.isArray(response.data)
-        ? response.data
-        : [];
-
-      setPackages(packageData.map(normalizePackage));
-    } catch (err) {
-      console.error("Failed to fetch packages:", err);
-
-      setError(
-        err.response?.data?.message ||
-          "Unable to load travel packages. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  // AUTOMATIC BACKEND SYNC AND RETRY
 
   useEffect(() => {
+    let isMounted = true;
+    let retryTimer;
+
+    const retryIntervals = [
+      5000,
+      10000,
+      15000,
+      30000,
+      60000,
+    ];
+
+    let retryCount = 0;
+
+    const fetchPackages = async () => {
+      try {
+        const response = await api.get("/packages");
+
+        if (!isMounted) return;
+
+        const packageData = Array.isArray(response.data)
+          ? response.data
+          : response.data?.content;
+
+        if (
+          !Array.isArray(packageData) ||
+          packageData.length === 0
+        ) {
+          throw new Error("Invalid packages response.");
+        }
+
+        const normalizedPackages = packageData.map(normalizePackage);
+
+        // Update packages with latest backend data
+        setPackages(normalizedPackages);
+        setError("");
+
+        // Cache successful backend response
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(packageData)
+          );
+        } catch (storageError) {
+          console.warn(
+            "Unable to save package cache:",
+            storageError
+          );
+        }
+
+        console.log("ROAMLY: Packages synced successfully.");
+
+        // SUCCESS: STOP RETRYING
+
+      } catch (err) {
+        if (!isMounted) return;
+
+        console.warn(
+          "Package API unavailable. Keeping existing data.",
+          err.message
+        );
+
+        // Existing static or cached packages remain visible.
+        // Retry only when the API request fails.
+
+        const delay =
+          retryIntervals[
+            Math.min(retryCount, retryIntervals.length - 1)
+          ];
+
+        retryCount++;
+
+        console.log(
+          `ROAMLY: Retrying packages in ${delay / 1000} seconds.`
+        );
+
+        retryTimer = setTimeout(fetchPackages, delay);
+      }
+    };
+
+    // Background API request
     fetchPackages();
+
+    return () => {
+      isMounted = false;
+      clearTimeout(retryTimer);
+    };
   }, []);
+
+  // AVAILABLE CATEGORIES
 
   const categories = useMemo(() => {
     const available = [
@@ -150,6 +279,8 @@ function Packages() {
     ];
   }, [packages]);
 
+  // AVAILABLE REGIONS
+
   const regions = useMemo(() => {
     const available = [
       ...new Set(
@@ -165,13 +296,15 @@ function Packages() {
     ];
   }, [packages]);
 
+  // FILTER AND SORT PACKAGES
+
   const filteredPackages = useMemo(() => {
     let result = [...packages];
 
     if (packageDestination) {
       result = result.filter(
         (item) =>
-          item.destination.toLowerCase() ===
+          item.destination?.toLowerCase() ===
           packageDestination.toLowerCase()
       );
     }
@@ -208,16 +341,14 @@ function Packages() {
     if (sortBy === "price-low") {
       result.sort(
         (a, b) =>
-          Math.min(...Object.values(a.pricePerPerson)) -
-          Math.min(...Object.values(b.pricePerPerson))
+          getStartingPrice(a) - getStartingPrice(b)
       );
     }
 
     if (sortBy === "price-high") {
       result.sort(
         (a, b) =>
-          Math.min(...Object.values(b.pricePerPerson)) -
-          Math.min(...Object.values(a.pricePerPerson))
+          getStartingPrice(b) - getStartingPrice(a)
       );
     }
 
@@ -238,8 +369,17 @@ function Packages() {
     packageDestination,
   ]);
 
-  const getStartingPrice = (item) =>
-    Math.min(...Object.values(item.pricePerPerson));
+  // STARTING PRICE
+
+  function getStartingPrice(item) {
+    const prices = Object.values(item.pricePerPerson || {})
+      .map(Number)
+      .filter((price) => Number.isFinite(price) && price > 0);
+
+    return prices.length > 0 ? Math.min(...prices) : 0;
+  }
+
+  // CLEAR FILTERS
 
   const clearFilters = () => {
     setSearch("");
@@ -318,9 +458,7 @@ function Packages() {
               </div>
 
               <div className="packages-total-count">
-                <strong>
-                  {loading ? "—" : filteredPackages.length}
-                </strong>
+                <strong>{filteredPackages.length}</strong>
                 <span>Packages available</span>
               </div>
             </div>
@@ -427,23 +565,9 @@ function Packages() {
               </div>
             </div>
 
-            {loading ? (
-              <div className="packages-empty-state">
-                <RefreshCw size={36} className="packages-loading-icon" />
-                <h3>Loading travel packages...</h3>
-                <p>Discovering available journeys for you.</p>
-              </div>
-            ) : error ? (
-              <div className="packages-empty-state">
-                <Compass size={42} />
-                <h3>Packages unavailable</h3>
-                <p>{error}</p>
+            {/* PACKAGES GRID */}
 
-                <button type="button" onClick={fetchPackages}>
-                  Try Again
-                </button>
-              </div>
-            ) : filteredPackages.length > 0 ? (
+            {filteredPackages.length > 0 ? (
               <div className="packages-grid">
                 {filteredPackages.map((item) => (
                   <article className="package-card" key={item.id}>
@@ -514,11 +638,13 @@ function Packages() {
                           <span>
                             {item.durationOptions.length === 1
                               ? `${item.durationOptions[0]} Days`
-                              : `${Math.min(
-                                  ...item.durationOptions
-                                )}–${Math.max(
-                                  ...item.durationOptions
-                                )} Days`}
+                              : item.durationOptions.length > 1
+                                ? `${Math.min(
+                                    ...item.durationOptions
+                                  )}–${Math.max(
+                                    ...item.durationOptions
+                                  )} Days`
+                                : "Duration varies"}
                           </span>
                         </div>
                       </div>

@@ -15,6 +15,7 @@ import {
 
 import Navbar from "../components/navigation/Navbar";
 import api from "../services/api";
+import { destinations as fallbackDestinations } from "../data/destinations";
 
 import "../styles/Destinations.css";
 
@@ -26,11 +27,35 @@ const categories = [
   "City",
 ];
 
+const CACHE_KEY = "roamly_destinations_cache_v1";
+
+function getInitialDestinations() {
+  try {
+    const cachedData = localStorage.getItem(CACHE_KEY);
+
+    if (cachedData) {
+      const parsedData = JSON.parse(cachedData);
+
+      if (Array.isArray(parsedData) && parsedData.length > 0) {
+        return parsedData;
+      }
+    }
+  } catch (error) {
+    console.warn("Unable to read destination cache:", error);
+  }
+
+  return fallbackDestinations;
+}
+
 function Destinations() {
   const navigate = useNavigate();
 
-  const [destinations, setDestinations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Display cached/static destinations immediately
+  const [destinations, setDestinations] = useState(
+    getInitialDestinations
+  );
+
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,38 +63,95 @@ function Destinations() {
   const [sortOrder, setSortOrder] = useState("featured");
   const [selectedDestination, setSelectedDestination] = useState(null);
 
-  // FETCH DESTINATIONS FROM BACKEND
+  // AUTOMATIC BACKEND SYNC AND RETRY
 
   useEffect(() => {
+    let isMounted = true;
+    let retryTimer;
+
+    const retryIntervals = [
+      5000,
+      10000,
+      15000,
+      30000,
+      60000,
+    ];
+
+    let retryCount = 0;
+
     const fetchDestinations = async () => {
       try {
-        setLoading(true);
-        setError("");
-
         const response = await api.get("/destinations");
+
+        if (!isMounted) return;
 
         const destinationData = Array.isArray(response.data)
           ? response.data
           : response.data?.content;
 
-        if (!Array.isArray(destinationData)) {
-          throw new Error("Invalid destinations response from server.");
+        if (
+          !Array.isArray(destinationData) ||
+          destinationData.length === 0
+        ) {
+          throw new Error("Invalid destinations response.");
         }
 
+        // Update latest backend data
         setDestinations(destinationData);
-      } catch (err) {
-        console.error("Failed to fetch destinations:", err);
+        setError("");
 
-        setError(
-          err.response?.data?.message ||
-            "Unable to load destinations. Please try again."
+        // Save successful API response for future visits
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(destinationData)
+          );
+        } catch (storageError) {
+          console.warn(
+            "Unable to save destination cache:",
+            storageError
+          );
+        }
+
+        console.log(
+          "ROAMLY: Destinations synced successfully."
         );
-      } finally {
-        setLoading(false);
+
+        // SUCCESS: STOP RETRYING
+
+      } catch (err) {
+        if (!isMounted) return;
+
+        console.warn(
+          "Destination API unavailable. Keeping existing data.",
+          err.message
+        );
+
+        // Keep static or cached destinations.
+        // Retry only when the API request fails.
+
+        const delay =
+          retryIntervals[
+            Math.min(retryCount, retryIntervals.length - 1)
+          ];
+
+        retryCount++;
+
+        console.log(
+          `ROAMLY: Retrying destinations in ${delay / 1000} seconds.`
+        );
+
+        retryTimer = setTimeout(fetchDestinations, delay);
       }
     };
 
+    // First API request happens in the background
     fetchDestinations();
+
+    return () => {
+      isMounted = false;
+      clearTimeout(retryTimer);
+    };
   }, []);
 
   // FILTER AND SORT DESTINATIONS
@@ -285,39 +367,9 @@ function Destinations() {
               )}
             </div>
 
-            {/* LOADING STATE */}
+            {/* DESTINATION GRID */}
 
-            {loading ? (
-              <div className="destination-empty">
-                <Globe2 size={42} />
-
-                <h3>Discovering destinations...</h3>
-
-                <p>
-                  Please wait while we load destinations for you.
-                </p>
-              </div>
-            ) : error ? (
-              /* ERROR STATE */
-
-              <div className="destination-empty">
-                <Globe2 size={42} />
-
-                <h3>Unable to load destinations</h3>
-
-                <p>{error}</p>
-
-                <button
-                  type="button"
-                  className="primary-btn"
-                  onClick={() => window.location.reload()}
-                >
-                  Try Again
-                </button>
-              </div>
-            ) : filteredDestinations.length > 0 ? (
-
-              /* DESTINATION GRID */
+            {filteredDestinations.length > 0 ? (
 
               <div className="destination-page-grid">
                 {filteredDestinations.map((destination) => (
